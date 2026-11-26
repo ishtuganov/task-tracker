@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Create GitHub release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build backend jar
+        working-directory: backend
+        run: mvn -B -ntp -DskipTests package
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          cd dist && zip -r ../../frontend-dist.zip .
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cp "$(ls backend/target/*.jar | head -n 1)" "task-tracker-backend-${TAG}.jar"
+          mv frontend-dist.zip "task-tracker-frontend-${TAG}.zip"
+          # версии 0.x.y считаются предварительными
+          flag=""
+          if [[ "$TAG" == v0.* ]]; then flag="--prerelease"; fi
+          gh release create "$TAG" $flag --generate-notes --title "$TAG" \
+            "task-tracker-backend-${TAG}.jar" "task-tracker-frontend-${TAG}.zip"

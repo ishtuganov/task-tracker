@@ -1,0 +1,43 @@
+name: Deploy to test environment
+
+# Опционально: тестовое развёртывание в Docker при слиянии в main.
+# Включится, когда в корне репозитория появится docker-compose.yml.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-test:
+    name: Docker Compose smoke deploy
+    runs-on: ubuntu-latest
+    env:
+      # адрес проверки работоспособности: поправьте под порты из docker-compose.yml
+      HEALTH_URL: http://localhost:8080/actuator/health
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check docker-compose.yml
+        id: compose
+        run: |
+          if [ -f docker-compose.yml ]; then echo "found=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Start stack
+        if: steps.compose.outputs.found == 'true'
+        run: docker compose up -d --build
+
+      - name: Wait for health check
+        if: steps.compose.outputs.found == 'true'
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS "$HEALTH_URL"; then echo; echo "Приложение запущено"; exit 0; fi
+            sleep 5
+          done
+          docker compose logs
+          exit 1
+
+      - name: Stop stack
+        if: always() && steps.compose.outputs.found == 'true'
+        run: docker compose down -v
