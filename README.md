@@ -31,3 +31,5 @@ task-tracker/
 3. Frontend: `cd frontend && npm ci && npm run lint && npm run build`
 
 Правила оформления коммитов, веток, слияния и выпуска версий описаны в [CONTRIBUTING.md](CONTRIBUTING.md).
+
+
