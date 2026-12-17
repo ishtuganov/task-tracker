@@ -1,0 +1,36 @@
+# Запуск всей системы: docker compose up -d --build
+# Приложение: http://localhost:8080 (nginx отдаёт React и передаёт /api на backend)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: tracker
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-tracker}
+    volumes:
+      - tracker-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tracker -d tracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/tracker
+      DB_USER: tracker
+      DB_PASSWORD: ${DB_PASSWORD:-tracker}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  tracker-db:

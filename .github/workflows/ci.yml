@@ -93,6 +93,11 @@ jobs:
           PY
           fi
 
+      - name: Test report (summary)
+        if: always()
+        working-directory: .
+        run: python3 scripts/test_report.py "Backend (JUnit)=backend/target/surefire-reports,backend/target/failsafe-reports"
+
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -116,7 +121,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -128,8 +133,23 @@ jobs:
       - name: Prettier (format check)
         run: npm run format:check
 
-      - name: Tests
-        run: npm test --if-present
+      - name: Tests with coverage
+        run: npx vitest run --coverage --reporter=default --reporter=junit --outputFile.junit=test-results/junit.xml
+
+      - name: Test report (summary)
+        if: always()
+        working-directory: .
+        run: python3 scripts/test_report.py "Frontend (Vitest)=frontend/test-results"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-reports
+          path: |
+            frontend/coverage
+            frontend/test-results
+          if-no-files-found: ignore
 
       - name: Build
         run: npm run build
@@ -150,7 +170,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 

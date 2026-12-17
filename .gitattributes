@@ -1,0 +1,5 @@
+# Скрипты и хуки всегда с переводом строки LF (иначе на Windows хуки не запускаются)
+*.sh text eol=lf
+.githooks/* text eol=lf
+*.py text eol=lf
+* text=auto

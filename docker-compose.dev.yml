@@ -1,0 +1,18 @@
+# База данных для разработки: docker compose -f docker-compose.dev.yml up -d
+# Затем запуск backend с PostgreSQL:
+#   DB_URL=jdbc:postgresql://localhost:5432/tracker DB_USER=tracker DB_PASSWORD=tracker mvn spring-boot:run
+# (в PowerShell: $env:DB_URL="..."; $env:DB_USER="..."; $env:DB_PASSWORD="..."; mvn spring-boot:run)
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: tracker
+      POSTGRES_USER: tracker
+      POSTGRES_PASSWORD: tracker
+    ports:
+      - "5432:5432"
+    volumes:
+      - tracker-db:/var/lib/postgresql/data
+
+volumes:
+  tracker-db:
