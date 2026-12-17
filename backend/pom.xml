@@ -17,6 +17,8 @@
 		<java.version>17</java.version>
 		<!-- Порог покрытия строк тестами. Для прототипа 0.50, к этапу v0.9 поднять до 0.60 -->
 		<jacoco.minimum.coverage>0.50</jacoco.minimum.coverage>
+		<!-- Swagger UI; для Spring Boot 4 нужна ветка springdoc 3.x. Если версия не найдётся, возьмите свежую 3.x -->
+		<springdoc.version>3.0.0</springdoc.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -50,6 +52,11 @@
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-database-postgresql</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springdoc</groupId>
+			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+			<version>${springdoc.version}</version>
 		</dependency>
 
 		<dependency>
